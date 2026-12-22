@@ -1,0 +1,260 @@
+<!--
+  Pôles Pilot — Tableau de bord territorial
+  Copyright (c) 2026 Ibrahim OLAOYE. Tous droits réservés.
+  Auteur : Ibrahim OLAOYE — Ingénieur Statisticien-Économètre | Data Scientist | Specialiste MEAL
+  Contact : ibolaoye93@gmail.com | +229 0196958344
+-->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Pôles Pilot — Tableau de bord</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root{--vert:#1b7f4b;--orange:#e08a1e;--rouge:#c0392b;--gris:#f4f6f8;--txt:#1c2733;--bord:#dde3ea}
+  *{box-sizing:border-box;font-family:"Segoe UI",Arial,sans-serif}
+  body{margin:0;background:#eef2f6;color:var(--txt)}
+  header{background:#0f3d2e;color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px}
+  header h1{font-size:18px;margin:0;font-weight:600}
+  .badge{background:#ffd166;color:#3a2c00;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600}
+  main{padding:24px;max-width:1300px;margin:0 auto}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .card{background:#fff;border:1px solid var(--bord);border-radius:10px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .kpi .lab{font-size:12px;color:#667;text-transform:uppercase;letter-spacing:.4px}
+  .kpi .val{font-size:26px;font-weight:700;margin:6px 0 2px}
+  .kpi .sub{font-size:12px;color:#667}
+  .kpi .ecart{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;display:inline-block;margin-top:6px}
+  .neg{background:#fde8e6;color:var(--rouge)} .pos{background:#e6f4ec;color:var(--vert)} .warn{background:#fdf1dd;color:var(--orange)}
+  section{margin-top:22px}
+  h2{font-size:16px;margin:0 0 10px}
+  .alerte{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:8px;margin-bottom:8px;font-size:13px}
+  .alerte.rouge{background:#fdecea;border-left:5px solid var(--rouge)}
+  .alerte.orange{background:#fdf3e3;border-left:5px solid var(--orange)}
+  .alerte.vert{background:#e8f5ee;border-left:5px solid var(--vert)}
+  .charts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .chart-card{background:#fff;border:1px solid var(--bord);border-radius:10px;padding:16px}
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;font-size:13px}
+  th,td{padding:8px 12px;border-bottom:1px solid var(--bord);text-align:left}
+  th{background:var(--gris);font-size:12px;text-transform:uppercase;color:#556}
+  footer{margin:30px 24px;font-size:12px;color:#889;text-align:center}
+  .muted{color:#778;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Pôles Pilot — Tableau de bord</h1>
+  <select id="pole-select" onchange="charger(this.value)"
+    style="margin-left:auto;padding:6px 10px;border-radius:6px;border:1px solid #2c5c49;background:#123f31;color:#fff;font-size:13px">
+    <option value="NE">Nord-Est</option>
+    <option value="NO">Nord-Ouest</option>
+    <option value="CE">Centre</option>
+    <option value="SE">Sud-Est</option>
+    <option value="SO">Sud-Ouest</option>
+    <option value="GN">Grand-Nokoué</option>
+  </select>
+  <span class="badge">Données de démonstration</span>
+</header>
+<main>
+  <h2 id="titre-pole">Chargement...</h2>
+  <p id="delegue" class="muted" style="margin-top:-6px"></p>
+  <div class="grid4" id="kpis"></div>
+  <section><h2>Alertes</h2><div id="alertes"></div></section>
+  <section>
+    <h2>Évolution 2023 – 2025</h2>
+    <div class="charts">
+      <div class="chart-card"><canvas id="chartProd"></canvas></div>
+      <div class="chart-card"><canvas id="chartPauvrete"></canvas></div>
+    </div>
+  </section>
+  <section>
+    <h2>Simulateur de scénario</h2>
+    <div class="card" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div>
+        <label>Indicateur cible</label>
+        <select id="sim-ind" style="width:100%;padding:8px;border:1px solid #dde3ea;border-radius:6px;margin-top:4px">
+          <option value="P2.1">Production cotonnière (tonnes)</option>
+          <option value="P1.1">Taux de pauvreté monétaire (%)</option>
+          <option value="P1.2">Taux d'accès à l'électricité (%)</option>
+          <option value="P1.3">Taux d'accès à l'eau potable (%)</option>
+          <option value="T3">Emplois créés</option>
+        </select>
+      </div>
+      <div>
+        <label>Montant à investir (FCFA)</label>
+        <input id="sim-montant" type="number" value="150000000" style="width:100%;padding:8px;border:1px solid #dde3ea;border-radius:6px;margin-top:4px">
+      </div>
+      <div>
+        <label>Horizon (années)</label>
+        <select id="sim-horizon" style="width:100%;padding:8px;border:1px solid #dde3ea;border-radius:6px;margin-top:4px">
+          <option value="3">3 ans</option><option value="5">5 ans</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:flex-end">
+        <button onclick="lancerSimulation()" style="width:100%;padding:10px;background:#1b7f4b;color:#fff;border:none;border-radius:6px;font-weight:600;cursor:pointer">Lancer la simulation</button>
+      </div>
+    </div>
+    <div id="sim-resultats" style="display:none;margin-top:16px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="chart-card"><canvas id="chartSim"></canvas></div>
+        <div class="chart-card">
+          <h3 style="margin-top:0;font-size:14px">Facteurs contributifs</h3>
+          <div id="sim-facteurs"></div>
+        </div>
+      </div>
+      <p class="muted" id="sim-note" style="margin-top:8px"></p>
+    </div>
+  </section>
+  <section>
+    <h2 id="titre-communes">Communes du pôle</h2>
+    <table id="tbl-communes">
+      <thead><tr><th>Code</th><th>Nom</th><th>Département</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+</main>
+<footer style="text-align:center">
+  Pôles Pilot — API FastAPI + PostgreSQL/PostGIS · <em>démonstration</em><br>
+  <span style="color:#0f3d2e;font-weight:600">© 2026 Ibrahim OLAOYE</span>
+  — Ingénieur Statisticien-Économètre | Data Scientist | Specialiste MEAL ·
+  <a href="mailto:ibolaoye93@gmail.com" style="color:#1E90FF;text-decoration:none">ibolaoye93@gmail.com</a> ·
+  +229 0196958344
+</footer>
+
+<script>
+const API = "";
+let poleCourant = "NE";
+let chartProd = null, chartPauvrete = null, chartSim = null;
+
+async function charger(poleCode = "NE") {
+  poleCourant = poleCode;
+  try {
+    const [rPole, rCommunes] = await Promise.all([
+      fetch(`/poles/${poleCourant}/tableau-de-bord`),
+      fetch(`/communes?pole_code=${poleCourant}`)
+    ]);
+    const pole = await rPole.json();
+    const communes = await rCommunes.json();
+
+    document.getElementById("titre-pole").textContent =
+      `Pôle ${pole.pole.nom} — ${pole.kpis.length} indicateurs suivis`;
+      document.getElementById("delegue").textContent =
+  pole.pole.delegue_nom
+    ? `Délégué général : ${pole.pole.delegue_nom} · ${pole.pole.departements}`
+    : "";
+
+    const familles = {"emploi":"Emploi","filiere":"Filières","attractivite":"Attractivité","conditions_vie":"Conditions de vie"};
+    const picks = {};
+    pole.kpis.forEach(k => { if (familles[k.famille_pag] && !picks[k.famille_pag]) picks[k.famille_pag] = k; });
+
+    const kpisDiv = document.getElementById("kpis");
+    kpisDiv.innerHTML = "";
+    Object.entries(familles).forEach(([fam, lab]) => {
+      const k = picks[fam];
+      if (!k) return;
+      const ev = k.evolution_pct;
+      const classe = ev > 0 ? "pos" : (ev < 0 ? "neg" : "warn");
+      const fleche = ev > 0 ? "↗" : (ev < 0 ? "↘" : "→");
+      const unite = k.unite && k.unite !== "nombre" ? k.unite : "";
+      kpisDiv.innerHTML += `
+        <div class="card kpi">
+          <div class="lab">${lab}</div>
+          <div class="val">${k.derniere_valeur} <small>${unite}</small></div>
+          <div class="sub">${k.libelle} · ${k.derniere_annee}</div>
+          <div class="ecart ${classe}">${fleche} ${ev} % sur 3 ans</div>
+        </div>`;
+    });
+
+    const alDiv = document.getElementById("alertes");
+    alDiv.innerHTML = "";
+    if (pole.alertes.length === 0) {
+      alDiv.innerHTML = `<div class="alerte vert">🟢 Aucune alerte majeure</div>`;
+    } else {
+      pole.alertes.forEach(a => {
+        alDiv.innerHTML += `<div class="alerte ${a.niveau}">${a.niveau === "rouge" ? "🔴" : "🟠"} ${a.message}</div>`;
+      });
+    }
+
+    const prod = pole.kpis.find(k => k.code === "P2.1");
+    if (prod) {
+      if (chartProd) chartProd.destroy();
+      chartProd = new Chart(document.getElementById("chartProd"), {
+        type: "line",
+        data: { labels: prod.historique.map(h => h.annee),
+          datasets: [{ label: `${prod.libelle} (${prod.unite})`,
+            data: prod.historique.map(h => h.valeur),
+            borderColor: "#1b7f4b", backgroundColor: "rgba(27,127,75,.15)",
+            fill: true, tension: 0.3, pointRadius: 4 }] },
+        options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+      });
+    }
+
+    const pauvrete = pole.kpis.find(k => k.code === "P1.1");
+    if (pauvrete) {
+      if (chartPauvrete) chartPauvrete.destroy();
+      chartPauvrete = new Chart(document.getElementById("chartPauvrete"), {
+        type: "bar",
+        data: { labels: pauvrete.historique.map(h => h.annee),
+          datasets: [{ label: `${pauvrete.libelle} (%)`,
+            data: pauvrete.historique.map(h => h.valeur), backgroundColor: "#c0392b" }] },
+        options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+      });
+    }
+
+    const tbody = document.querySelector("#tbl-communes tbody");
+    tbody.innerHTML = "";
+    communes.forEach(c => { tbody.innerHTML += `<tr><td>${c.code}</td><td>${c.nom}</td><td>${c.departement}</td></tr>`; });
+    document.getElementById("titre-communes").textContent =
+      `Communes du pôle ${pole.pole.nom} (${communes.length})`;
+
+  } catch (e) {
+    document.getElementById("titre-pole").textContent = "Erreur : " + e.message;
+  }
+}
+
+async function lancerSimulation() {
+  const body = {
+    indicateur_code: document.getElementById("sim-ind").value,
+    montant_fcfa: parseFloat(document.getElementById("sim-montant").value),
+    horizon_annees: parseInt(document.getElementById("sim-horizon").value)
+  };
+  const r = await fetch(`/poles/${poleCourant}/simulation`, {
+    method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)
+  });
+  const data = await r.json();
+  document.getElementById("sim-resultats").style.display = "block";
+
+  const labels = [...data.historique.map(h => h.annee), ...data.projections.map(p => p.annee)];
+  const histo = [...data.historique.map(h => h.valeur), ...Array(data.projections.length).fill(null)];
+  const proj = [...Array(data.historique.length - 1).fill(null), data.historique[data.historique.length-1].valeur, ...data.projections.map(p => p.valeur_attendue)];
+  const bas = [...Array(data.historique.length - 1).fill(null), data.historique[data.historique.length-1].valeur, ...data.projections.map(p => p.ic_bas)];
+  const haut = [...Array(data.historique.length - 1).fill(null), data.historique[data.historique.length-1].valeur, ...data.projections.map(p => p.ic_haut)];
+
+  if (chartSim) chartSim.destroy();
+  chartSim = new Chart(document.getElementById("chartSim"), {
+    type: "line",
+    data: { labels,
+      datasets: [
+        { label: "Historique", data: histo, borderColor: "#1c2733", tension: 0.3, pointRadius: 4 },
+        { label: "Projection", data: proj, borderColor: "#1b7f4b", borderDash: [5,5], tension: 0.3, pointRadius: 4 },
+        { label: "IC bas", data: bas, borderColor: "rgba(27,127,75,.3)", borderWidth: 1, pointRadius: 0, fill: false },
+        { label: "IC haut", data: haut, borderColor: "rgba(27,127,75,.3)", borderWidth: 1, pointRadius: 0, fill: "-1", backgroundColor: "rgba(27,127,75,.1)" }
+      ] },
+    options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+  });
+
+  const fDiv = document.getElementById("sim-facteurs");
+  fDiv.innerHTML = "";
+  data.facteurs_contributifs.forEach(f => {
+    const signe = f.contribution >= 0 ? "+" : "";
+    const couleur = f.contribution >= 0 ? "#1b7f4b" : "#c0392b";
+    fDiv.innerHTML += `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #dde3ea;font-size:13px">
+      <span>${f.facteur}</span><strong style="color:${couleur}">${signe}${f.contribution}</strong></div>`;
+  });
+
+  document.getElementById("sim-note").textContent = data.note;
+}
+
+charger();
+</script>
+</body>
+</html>

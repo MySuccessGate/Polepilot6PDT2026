@@ -1,0 +1,58 @@
+﻿code_indicateur;pole_code;annee;periode;valeur;source;statut;commentaire
+P2.1;NE;2023;AN;385000;Démonstration;demo;Production coton graine
+P2.1;NE;2024;AN;412000;Démonstration;demo;Production coton graine
+P2.1;NE;2025;AN;428000;Démonstration;demo;Production coton graine
+P2.2;NE;2023;AN;1120;Démonstration;demo;Rendement moyen filières
+P2.2;NE;2024;AN;1180;Démonstration;demo;Rendement moyen filières
+P2.2;NE;2025;AN;1240;Démonstration;demo;Rendement moyen filières
+P2.3;NE;2023;AN;12;Démonstration;demo;Taux de transformation locale
+P2.3;NE;2024;AN;15;Démonstration;demo;Taux de transformation locale
+P2.3;NE;2025;AN;18;Démonstration;demo;Taux de transformation locale
+P2.4;NE;2023;AN;6;Démonstration;demo;Unités industrielles
+P2.4;NE;2024;AN;7;Démonstration;demo;Unités industrielles
+P2.4;NE;2025;AN;8;Démonstration;demo;Unités industrielles
+P2.5;NE;2023;AN;2800;Démonstration;demo;Visiteurs Parc W
+P2.5;NE;2024;AN;3200;Démonstration;demo;Visiteurs Parc W
+P2.5;NE;2025;AN;3650;Démonstration;demo;Visiteurs Parc W
+P2.6;NE;2023;AN;145000;Démonstration;demo;Échanges transfrontaliers
+P2.6;NE;2024;AN;158000;Démonstration;demo;Échanges transfrontaliers
+P2.6;NE;2025;AN;172000;Démonstration;demo;Échanges transfrontaliers
+P2.7;NE;2023;AN;78;Démonstration;demo;Scolarisation/formation
+P2.7;NE;2024;AN;80;Démonstration;demo;Scolarisation/formation
+P2.7;NE;2025;AN;82;Démonstration;demo;Scolarisation/formation
+P2.8;NE;2023;AN;38;Démonstration;demo;Couverture énergétique
+P2.8;NE;2024;AN;42;Démonstration;demo;Couverture énergétique
+P2.8;NE;2025;AN;46;Démonstration;demo;Couverture énergétique
+T3;NE;2023;AN;1850;Démonstration;demo;Emplois créés
+T3;NE;2024;AN;2240;Démonstration;demo;Emplois créés
+T3;NE;2025;AN;2610;Démonstration;demo;Emplois créés
+T3b;NE;2023;AN;14.0;Démonstration;demo;Taux d'emploi salarié
+T3b;NE;2024;AN;15.5;Démonstration;demo;Taux d'emploi salarié
+T3b;NE;2025;AN;17.0;Démonstration;demo;Taux d'emploi salarié
+A1;NE;2023;AN;8;Démonstration;demo;Projets privés accompagnés
+A1;NE;2024;AN;11;Démonstration;demo;Projets privés accompagnés
+A1;NE;2025;AN;14;Démonstration;demo;Projets privés accompagnés
+A2;NE;2023;AN;32;Démonstration;demo;Exécution projets structurants
+A2;NE;2024;AN;51;Démonstration;demo;Exécution projets structurants
+A2;NE;2025;AN;68;Démonstration;demo;Exécution projets structurants
+P1.1;NE;2023;AN;52;Démonstration;demo;Pauvreté monétaire
+P1.1;NE;2024;AN;49;Démonstration;demo;Pauvreté monétaire
+P1.1;NE;2025;AN;46;Démonstration;demo;Pauvreté monétaire
+P1.2;NE;2023;AN;38;Démonstration;demo;Accès électricité
+P1.2;NE;2024;AN;42;Démonstration;demo;Accès électricité
+P1.2;NE;2025;AN;47;Démonstration;demo;Accès électricité
+P1.3;NE;2023;AN;58;Démonstration;demo;Accès eau potable
+P1.3;NE;2024;AN;62;Démonstration;demo;Accès eau potable
+P1.3;NE;2025;AN;66;Démonstration;demo;Accès eau potable
+P1.4;NE;2023;AN;65;Démonstration;demo;Couverture sanitaire
+P1.4;NE;2024;AN;68;Démonstration;demo;Couverture sanitaire
+P1.4;NE;2025;AN;71;Démonstration;demo;Couverture sanitaire
+P3.1;NE;2023;AN;55;Démonstration;demo;Exécution budgétaire
+P3.1;NE;2024;AN;63;Démonstration;demo;Exécution budgétaire
+P3.1;NE;2025;AN;71;Démonstration;demo;Exécution budgétaire
+T1;NE;2023;AN;40;Démonstration;demo;Réalisation physique projets
+T1;NE;2024;AN;55;Démonstration;demo;Réalisation physique projets
+T1;NE;2025;AN;67;Démonstration;demo;Réalisation physique projets
+T4;NE;2023;AN;62;Démonstration;demo;Satisfaction parties prenantes
+T4;NE;2024;AN;68;Démonstration;demo;Satisfaction parties prenantes
+T4;NE;2025;AN;74;Démonstration;demo;Satisfaction parties prenantes
