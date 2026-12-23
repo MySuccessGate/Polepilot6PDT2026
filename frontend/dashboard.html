@@ -104,6 +104,50 @@
       <p class="muted" id="sim-note" style="margin-top:8px"></p>
     </div>
   </section>
+
+  <section>
+    <h2>Saisie manuelle d'une valeur</h2>
+    <div class="card" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+      <div><label>Pôle</label><select id="sv-pole" style="width:100%;padding:8px;border:1px solid #dde3ea;border-radius:6px"></select></div>
+      <div><label>Indicateur</label><select id="sv-ind" style="width:100%;padding:8px;border:1px solid #dde3ea;border-radius:6px"></select></div>
+      <div><label>Année</label><input id="sv-annee" type="number" value="2025" style="width:100%;padding:8px;border:1px solid #dde3ea;border-radius:6px"></div>
+      <div><label>Période</label>
+        <select id="sv-periode" style="width:100%;padding:8px;border:1px solid #dde3ea;border-radius:6px">
+          <option value="AN">AN (annuel)</option><option value="T1">T1</option><option value="T2">T2</option><option value="T3">T3</option><option value="T4">T4</option>
+        </select>
+      </div>
+      <div><label>Valeur</label><input id="sv-valeur" type="number" step="any" style="width:100%;padding:8px;border:1px solid #dde3ea;border-radius:6px"></div>
+      <div><label>Statut</label>
+        <select id="sv-statut" style="width:100%;padding:8px;border:1px solid #dde3ea;border-radius:6px">
+          <option value="demo">demo</option><option value="brouillon">brouillon</option><option value="validee">validee</option>
+        </select>
+      </div>
+    </div>
+    <button onclick="saisirValeur()" style="margin-top:12px;padding:10px 18px;background:#1b7f4b;color:#fff;border:none;border-radius:6px;font-weight:600;cursor:pointer">Enregistrer la valeur</button>
+    <span id="sv-msg" style="margin-left:12px;font-size:13px"></span>
+  </section>
+
+  <section>
+    <h2>Ajouter un indicateur au référentiel</h2>
+    <div class="card" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+      <div><label>Code</label><input id="ni-code" placeholder="ex: P2.9" style="width:100%;padding:8px;border:1px solid #dde3ea;border-radius:6px"></div>
+      <div><label>Libellé</label><input id="ni-libelle" placeholder="ex: Nombre de coopératives" style="width:100%;padding:8px;border:1px solid #dde3ea;border-radius:6px"></div>
+      <div><label>Unité</label><input id="ni-unite" placeholder="nombre, %, tonnes..." style="width:100%;padding:8px;border:1px solid #dde3ea;border-radius:6px"></div>
+      <div><label>Niveau</label>
+        <select id="ni-niveau" style="width:100%;padding:8px;border:1px solid #dde3ea;border-radius:6px">
+          <option value="generique">generique</option><option value="specifique">specifique</option><option value="pilotage">pilotage</option>
+        </select>
+      </div>
+      <div><label>Famille PAG</label>
+        <select id="ni-famille" style="width:100%;padding:8px;border:1px solid #dde3ea;border-radius:6px">
+          <option value="emploi">emploi</option><option value="filiere">filiere</option><option value="attractivite">attractivite</option><option value="conditions_vie">conditions_vie</option><option value="gouvernance">gouvernance</option>
+        </select>
+      </div>
+    </div>
+    <button onclick="ajouterIndicateur()" style="margin-top:12px;padding:10px 18px;background:#1b7f4b;color:#fff;border:none;border-radius:6px;font-weight:600;cursor:pointer">Ajouter l'indicateur</button>
+    <span id="ni-msg" style="margin-left:12px;font-size:13px"></span>
+  </section>
+
   <section>
     <h2 id="titre-communes">Communes du pôle</h2>
     <table id="tbl-communes">
@@ -137,10 +181,10 @@ async function charger(poleCode = "NE") {
 
     document.getElementById("titre-pole").textContent =
       `Pôle ${pole.pole.nom} — ${pole.kpis.length} indicateurs suivis`;
-      document.getElementById("delegue").textContent =
-  pole.pole.delegue_nom
-    ? `Délégué général : ${pole.pole.delegue_nom} · ${pole.pole.departements}`
-    : "";
+    document.getElementById("delegue").textContent =
+      pole.pole.delegue_nom
+        ? `Délégué général : ${pole.pole.delegue_nom} · ${pole.pole.departements}`
+        : "";
 
     const familles = {"emploi":"Emploi","filiere":"Filières","attractivite":"Attractivité","conditions_vie":"Conditions de vie"};
     const picks = {};
@@ -254,7 +298,73 @@ async function lancerSimulation() {
   document.getElementById("sim-note").textContent = data.note;
 }
 
+async function chargerReferentiels() {
+  try {
+    const [poles, inds] = await Promise.all([
+      fetch('/poles').then(r => r.json()),
+      fetch('/indicateurs').then(r => r.json())
+    ]);
+    document.getElementById('sv-pole').innerHTML = poles.map(p => `<option value="${p.code}">${p.nom} (${p.code})</option>`).join('');
+    document.getElementById('sv-ind').innerHTML = inds.map(i => `<option value="${i.code}">${i.code} — ${i.libelle}</option>`).join('');
+  } catch (e) {
+    console.warn('Referentiels non chargés :', e);
+  }
+}
+
+async function saisirValeur() {
+  const body = {
+    indicateur_code: document.getElementById('sv-ind').value,
+    pole_code: document.getElementById('sv-pole').value,
+    annee: parseInt(document.getElementById('sv-annee').value),
+    periode: document.getElementById('sv-periode').value,
+    valeur: parseFloat(document.getElementById('sv-valeur').value),
+    statut: document.getElementById('sv-statut').value
+  };
+  const msg = document.getElementById('sv-msg');
+  const r = await fetch('/valeurs', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (r.ok) {
+    const d = await r.json();
+    msg.textContent = `${d.action} : ${d.indicateur} / ${d.pole} / ${d.annee} = ${d.valeur}`;
+    msg.style.color = '#1b7f4b';
+    charger(body.pole_code);
+  } else {
+    const e = await r.json().catch(() => ({}));
+    msg.textContent = 'Erreur : ' + (e.detail || r.status);
+    msg.style.color = '#c0392b';
+  }
+}
+
+async function ajouterIndicateur() {
+  const body = {
+    code: document.getElementById('ni-code').value.trim(),
+    libelle: document.getElementById('ni-libelle').value.trim(),
+    unite: document.getElementById('ni-unite').value.trim() || null,
+    niveau: document.getElementById('ni-niveau').value,
+    famille_pag: document.getElementById('ni-famille').value
+  };
+  const msg = document.getElementById('ni-msg');
+  const r = await fetch('/indicateurs', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (r.ok) {
+    msg.textContent = `Indicateur ${body.code} créé`;
+    msg.style.color = '#1b7f4b';
+    chargerReferentiels();
+  } else {
+    const e = await r.json().catch(() => ({}));
+    msg.textContent = 'Erreur : ' + (e.detail || r.status);
+    msg.style.color = '#c0392b';
+  }
+}
+
 charger();
+chargerReferentiels();
 </script>
 </body>
 </html>

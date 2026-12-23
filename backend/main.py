@@ -370,3 +370,29 @@ def create_valeur(v: ValeurCreate):
         "annee": v.annee,
         "valeur": v.valeur,
     }
+
+class IndicateurCreate(BaseModel):
+    code: str
+    libelle: str
+    unite: str | None = None
+    niveau: str | None = "specifique"
+    famille_pag: str | None = None
+
+
+@app.post("/indicateurs")
+def create_indicateur(ind: IndicateurCreate):
+    db = SessionLocal()
+    if db.query(models.Indicateur).filter_by(code=ind.code).first():
+        db.close()
+        raise HTTPException(status_code=409, detail="Code indicateur déjà existant")
+    obj = models.Indicateur(
+        code=ind.code,
+        libelle=ind.libelle,
+        unite=ind.unite,
+        niveau=ind.niveau,
+        famille_pag=ind.famille_pag,
+    )
+    db.add(obj)
+    db.commit()
+    db.close()
+    return {"status": "créé", "code": ind.code}
