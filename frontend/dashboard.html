@@ -18,7 +18,7 @@
   header h1{font-size:18px;margin:0;font-weight:600}
   .badge{background:#ffd166;color:#3a2c00;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600}
   main{padding:24px;max-width:1300px;margin:0 auto}
-  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
   .card{background:#fff;border:1px solid var(--bord);border-radius:10px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
   .kpi .lab{font-size:12px;color:#667;text-transform:uppercase;letter-spacing:.4px}
   .kpi .val{font-size:26px;font-weight:700;margin:6px 0 2px}
@@ -51,6 +51,16 @@
     <option value="SE">Sud-Est</option>
     <option value="SO">Sud-Ouest</option>
     <option value="GN">Grand-Nokoué</option>
+  </select>
+  <select id="periode-select" onchange="charger(poleCourant, this.value)"
+    style="padding:6px 10px;border-radius:6px;border:1px solid #2c5c49;background:#123f31;color:#fff;font-size:13px">
+    <option value="AN">AN</option>
+    <option value="S1">S1</option>
+    <option value="S2">S2</option>
+    <option value="T1">T1</option>
+    <option value="T2">T2</option>
+    <option value="T3">T3</option>
+    <option value="T4">T4</option>
   </select>
   <span class="badge">Données de démonstration</span>
 </header>
@@ -113,7 +123,13 @@
       <div><label>Année</label><input id="sv-annee" type="number" value="2025" style="width:100%;padding:8px;border:1px solid #dde3ea;border-radius:6px"></div>
       <div><label>Période</label>
         <select id="sv-periode" style="width:100%;padding:8px;border:1px solid #dde3ea;border-radius:6px">
-          <option value="AN">AN (annuel)</option><option value="T1">T1</option><option value="T2">T2</option><option value="T3">T3</option><option value="T4">T4</option>
+          <option value="AN">AN (annuel)</option>
+          <option value="S1">S1</option>
+          <option value="S2">S2</option>
+          <option value="T1">T1</option>
+          <option value="T2">T2</option>
+          <option value="T3">T3</option>
+          <option value="T4">T4</option>
         </select>
       </div>
       <div><label>Valeur</label><input id="sv-valeur" type="number" step="any" style="width:100%;padding:8px;border:1px solid #dde3ea;border-radius:6px"></div>
@@ -167,13 +183,15 @@
 <script>
 const API = "";
 let poleCourant = "NE";
+let periodeCourante = "AN";
 let chartProd = null, chartPauvrete = null, chartSim = null;
 
-async function charger(poleCode = "NE") {
+async function charger(poleCode = "NE", periode = null) {
+  if (periode) periodeCourante = periode;
   poleCourant = poleCode;
   try {
     const [rPole, rCommunes] = await Promise.all([
-      fetch(`/poles/${poleCourant}/tableau-de-bord`),
+      fetch(`/poles/${poleCourant}/tableau-de-bord?periode=${periodeCourante}`),
       fetch(`/communes?pole_code=${poleCourant}`)
     ]);
     const pole = await rPole.json();
@@ -186,7 +204,7 @@ async function charger(poleCode = "NE") {
         ? `Délégué général : ${pole.pole.delegue_nom} · ${pole.pole.departements}`
         : "";
 
-    const familles = {"emploi":"Emploi","filiere":"Filières","attractivite":"Attractivité","conditions_vie":"Conditions de vie"};
+    const familles = {"emploi":"Emploi","filiere":"Filières","attractivite":"Attractivité","conditions_vie":"Conditions de vie","gouvernance":"Gouvernance"};
     const picks = {};
     pole.kpis.forEach(k => { if (familles[k.famille_pag] && !picks[k.famille_pag]) picks[k.famille_pag] = k; });
 
@@ -330,7 +348,7 @@ async function saisirValeur() {
     const d = await r.json();
     msg.textContent = `${d.action} : ${d.indicateur} / ${d.pole} / ${d.annee} = ${d.valeur}`;
     msg.style.color = '#1b7f4b';
-    charger(body.pole_code);
+    charger(body.pole_code, body.periode);
   } else {
     const e = await r.json().catch(() => ({}));
     msg.textContent = 'Erreur : ' + (e.detail || r.status);
