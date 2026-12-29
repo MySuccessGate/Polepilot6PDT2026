@@ -13,7 +13,12 @@ from . import models
 import pandas as pd
 import io
 
-app = FastAPI(title="Pôles Pilot API", version="0.1.0")
+app = FastAPI(
+    title="Pôles Pilot API",
+    version="0.1.0",
+    description="API de suivi des indicateurs des 6 PDT — développée par Ibrahim OLAOYE",
+    contact={"name": "Ibrahim OLAOYE", "email": "ibolaoye93@gmail.com"},
+)
 
 models.Base.metadata.create_all(bind=engine)
 
@@ -396,3 +401,4 @@ def create_indicateur(ind: IndicateurCreate):
     db.commit()
     db.close()
     return {"status": "créé", "code": ind.code}
+    
